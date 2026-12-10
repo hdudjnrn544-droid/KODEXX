@@ -101,7 +101,8 @@ export default function App() {
   ), [cipherFilter,cipherSearch]);
 
   const calculation = useMemo(() => compare(word, CIPHERS), [word]);
-  const dateResults = useMemo(() => compare(dateValue, CIPHERS), [dateValue]);
+  const dateText = useMemo(() => dateValue ? new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) : "", [dateValue]);
+  const dateResults = useMemo(() => compare(dateText, CIPHERS), [dateText]);
   const compareLines = useMemo(() => compareText.split("\n").map((line)=>line.trim()).filter(Boolean).slice(0,10), [compareText]);
   const compareRows = useMemo(() => compareLines.map((line)=>({text:line,values:compare(line,CIPHERS)})), [compareLines]);
   const sharedMatches = useMemo(() => {
@@ -318,7 +319,7 @@ export default function App() {
 
       {active==="date" && <div className="content">
         <SectionTitle eyebrow="CALENDAR NUMBER RESEARCH" title="Date Lab" description="Compare a date written in different formats across the full KODEXX cipher catalog."/>
-        <div className="panel date-panel"><label>SELECT A DATE<input type="date" value={dateValue} onChange={(e)=>setDateValue(e.target.value)}/></label><div className="date-formats"><span><small>ISO DATE</small><b>{dateValue}</b></span><span><small>US FORMAT</small><b>{dateValue?new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-US"):"—"}</b></span><span><small>DAY OF WEEK</small><b>{dateValue?new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-US",{weekday:"long"}):"—"}</b></span></div></div>
+        <div className="panel date-panel"><label>SELECT A DATE<input type="date" value={dateValue} onChange={(e)=>setDateValue(e.target.value)}/></label><div className="date-formats"><span><small>ISO DATE</small><b>{dateValue}</b></span><span><small>US FORMAT</small><b>{dateValue?new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-US"):"—"}</b></span><span><small>DAY OF WEEK</small><b>{dateValue?new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-US",{weekday:"long"}):"—"}</b></span><span><small>CALCULATED TEXT</small><b>{dateText || "—"}</b></span></div></div>
         <div className="value-grid">{dateResults.map(({cipher,result})=><article className="value-card" key={cipher.id}><div className="value-card-head"><span>{cipher.group}</span></div><h3>{cipher.name}</h3><strong>{fmt(result.total)}</strong><p>{cipher.description}</p><button className="value-lookup" onClick={()=>{setIndexQuery(String(result.total));setIndexMode("number");setSelectedCipher(cipher.id);go("index");}}>Find matching numbers <ArrowRight size={13}/></button></article>)}</div>
       </div>}
 
