@@ -133,15 +133,16 @@ export function calculate(text, cipher) {
       return sum + running;
     }, 0);
   } else if (cipher.id === "mispar-gadol") {
-    let running = 0;
     const lettersOnly = normalized.replace(/[0-9]/g, "");
     const last = lettersOnly.slice(-1);
+    const finalIndex = normalized.lastIndexOf(last);
     const finalValues = { K:500, M:600, N:700, P:800 };
+    const finalTz = normalized.endsWith("TZ");
     total = chars.reduce((sum, c, i) => {
+      if (finalTz && i === chars.length - 2) return sum;
       let value = /[A-Z]/.test(c) ? jew[c.charCodeAt(0)-65] : Number(c);
-      if (c === last && finalValues[last]) value = finalValues[last];
-      if (c === "Z" && lettersOnly.endsWith("TZ") && i === chars.length - 1) value = 900;
-      running += value;
+      if (finalTz && i === chars.length - 1) value = 900;
+      else if (i === finalIndex && finalValues[last]) value = finalValues[last];
       return sum + value;
     }, 0);
   }
