@@ -113,9 +113,9 @@ export default function App() {
       let payload;
       if (numeric) {
         const apiCipher=externalCipher[selectedCipher];
-        payload=await researchApi.number(query,apiCipher);
+        payload=await researchApi.number(query,apiCipher,externalCategory[indexCategory]);
       } else {
-        payload=await researchApi.search(query);
+        payload=await researchApi.search(query,externalCategory[indexCategory]);
       }
       const items=getItems(payload);
       setIndexResults(items);
@@ -229,7 +229,7 @@ export default function App() {
         {indexMessage&&<div className="empty-panel">{indexMessage}</div>}
         {indexStatus==="done"&&indexResults.length>0&&<div className="index-results">{renderExternalItems(indexResults)}</div>}
         {indexStatus==="idle"&&<div className="empty-panel">Search above to find indexed terms. You can also calculate a phrase and tap any value to reverse-search it.</div>}
-        <p className="source-note">{EXTERNAL_DATA_NOTICE} Provider results are live lookups, not imported KODEXX-owned records.</p>
+        <p className="source-note">{EXTERNAL_DATA_NOTICE} Provider results are live lookups, not imported KODEXX-owned records. External reverse lookup currently supports a smaller cipher set than KODEXX’s 42 local systems.</p>
       </div>}
 
       {active==="sports" && <div className="content">
