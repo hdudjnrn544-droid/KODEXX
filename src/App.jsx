@@ -15,6 +15,10 @@ const externalCipher = {
   "reverse-reduction":"rev_reduction","english-sumerian":"sumerian","jewish-gematria":"jewish",
   "chaldean":"chaldean","latin-gematria":"latin","ascii-sum":"ascii"
 };
+const externalCategory = {
+  "Words":"phrase","Phrases":"phrase","Events":"event","Cities":"city","Places":"place",
+  "Celebrities":"actor","Names":"actor"
+};
 const readSaved = () => {
   try { return JSON.parse(localStorage.getItem("kodexx-saved") || "[]"); }
   catch { return []; }
@@ -111,7 +115,7 @@ export default function App() {
     setIndexMessage("");
     setIndexResults([]);
     try {
-      const numeric = indexMode === "number" || /^\\d+$/.test(query);
+      const numeric = indexMode === "number" || (query.length > 0 && [...query].every((ch) => ch >= "0" && ch <= "9"));
       const apiCipher = externalCipher[selectedCipher];
       const providerCategory = externalCategory[indexCategory];
       const payload = numeric
