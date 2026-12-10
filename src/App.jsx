@@ -17,7 +17,7 @@ const externalCipher = {
 };
 const externalCategory = {
   "Words":"phrase","Phrases":"phrase","Events":"event","Cities":"city","Places":"place",
-  "Celebrities":"actor","Names":"actor"
+  "Celebrities":"actor"
 };
 const readSaved = () => {
   try { return JSON.parse(localStorage.getItem("kodexx-saved") || "[]"); }
@@ -60,7 +60,7 @@ export default function App() {
   const [indexQuery, setIndexQuery] = useState("");
   const [indexMode, setIndexMode] = useState("words");
   const [indexCategory, setIndexCategory] = useState("All categories");
-  const [indexResults, setIndexResults] = useState([]);
+  const [indexResults, setIndexResults] = useState([]);\n  const [indexProperties, setIndexProperties] = useState(null);
   const [indexStatus, setIndexStatus] = useState("idle");
   const [indexMessage, setIndexMessage] = useState("");
   const [stats, setStats] = useState(null);
@@ -181,7 +181,7 @@ export default function App() {
   const go = (page) => { setActive(page); setMobileMenu(false); };
   const currentTitle = navItems.find(([id])=>id===active)?.[1] || "Overview";
   const providerCounts = stats?.counts || {};
-  const providerTerms = providerCounts.dictionary_terms ? fmt(providerCounts.dictionary_terms) : "—";
+  const providerTerms = providerCounts.dictionary_terms ? fmt(providerCounts.dictionary_terms) : "—";\n  const topCategories = Object.entries(stats?.terms_by_category || {}).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const renderExternalItems = (items) => items.map((item,index) => {
     const vals=itemValues(item);
     const entries=Object.entries(vals).slice(0,5);
@@ -224,7 +224,7 @@ export default function App() {
           <section className="panel quick-panel"><SectionTitle eyebrow="START HERE" title="Research tools" description="Choose a tool to begin exploring."/><div className="tool-grid">
             {[[ "calculator","Cipher calculator","Calculate one word across all 42 systems.",Hash],["index","Master Index","Search names, teams, places and events.",Search],["sports","Sports Lab","Explore teams, players and game dates.",Swords],["date","Date Lab","Compare dates across cipher systems.",CalendarDays],["analyzer","Pattern analyzer","Compare several phrases side by side.",ChartNoAxesCombined],["ciphers","Cipher library","Review all 42 methods and letter tables.",Layers3]].map(([id,title,desc,Icon])=><button className="tool-tile" key={id} onClick={()=>go(id)}><span className="tool-icon"><Icon size={18}/></span><span><b>{title}</b><small>{desc}</small></span><ArrowRight size={15}/></button>)}
           </div></section>
-          <section className="panel provider-panel"><SectionTitle eyebrow="REFERENCE DATA" title="A larger research pool" description="Optional live lookup through an external read-only API."/><div className="provider-stat"><strong>{providerTerms}</strong><span>dictionary terms</span></div><div className="provider-mini"><span>{fmt(providerCounts.players)} players</span><span>{fmt(providerCounts.teams)} teams</span><span>{fmt(providerCounts.games)} games</span></div><p className="source-note">{statsError ? "Live data count unavailable at the moment." : stats?.generated_at ? `Coverage snapshot: ${new Date(stats.generated_at).toLocaleDateString()}.` : "Checking current data coverage…"}</p><button className="text-link" onClick={()=>go("index")}>Search reference records <ArrowRight size={14}/></button></section>
+          <section className="panel provider-panel"><SectionTitle eyebrow="REFERENCE DATA" title="A larger research pool" description="Optional live lookup through an external read-only API."/><div className="provider-stat"><strong>{providerTerms}</strong><span>dictionary terms</span></div><div className="provider-mini"><span>{fmt(providerCounts.players)} players</span><span>{fmt(providerCounts.teams)} teams</span><span>{fmt(providerCounts.games)} games</span></div><div className="provider-categories">{topCategories.map(([name,count])=><span key={name}>{name} <b>{fmt(count)}</b></span>)}</div><p className="source-note">{statsError ? "Live data count unavailable at the moment." : stats?.generated_at ? `Coverage snapshot: ${new Date(stats.generated_at).toLocaleDateString()}.` : "Checking current data coverage…"}</p><button className="text-link" onClick={()=>go("index")}>Search reference records <ArrowRight size={14}/></button></section>
         </div>
         <div className="notice"><ShieldCheck size={17}/><span>Gematria is a method of assigning numerical values to letters. Shared values are numerical matches to investigate, not proof of a hidden cause or connection.</span></div>
       </div>}
@@ -245,6 +245,7 @@ export default function App() {
         {indexStatus==="loading"&&<div className="empty-panel">Searching the live reference library…</div>}
         {indexMessage&&<div className="empty-panel">{indexMessage}</div>}
         {indexStatus==="done"&&indexResults.length>0&&<div className="index-results">{renderExternalItems(indexResults)}</div>}
+        {indexProperties&&<div className="number-properties panel"><div className="eyebrow">NUMBER PROPERTIES</div><h3>Mathematical profile</h3><div className="property-grid">{Object.entries(indexProperties).map(([key,value])=><span key={key}><small>{key.replaceAll("_"," ")}</small><b>{typeof value==="boolean"?(value?"Yes":"No"):String(value ?? "—")}</b></span>)}</div></div>}
         {indexStatus==="idle"&&<div className="empty-panel">Search above to find indexed terms. You can also calculate a phrase and tap any value to reverse-search it.</div>}
         <p className="source-note">{EXTERNAL_DATA_NOTICE} Provider results are live lookups, not imported KODEXX-owned records. External reverse lookup currently supports a smaller cipher set than KODEXX’s 42 local systems.</p>
       </div>}
