@@ -78,7 +78,8 @@ export default function App() {
   const [sportMessage, setSportMessage] = useState("");
   const [dateValue, setDateValue] = useState(today());
   const [compareText, setCompareText] = useState("KODEXX\nGEMATRIA\nNUMBERS");
-  const [saved, setSaved] = useState(readSaved);\n  const [savedSearches, setSavedSearches] = useState(readSavedSearches);
+  const [saved, setSaved] = useState(readSaved);
+  const [savedSearches, setSavedSearches] = useState(readSavedSearches);
   const [copied, setCopied] = useState(false);
   const [selectedCipher, setSelectedCipher] = useState("english-ordinal");
 
