@@ -74,7 +74,7 @@ export default function App() {
   const [sportMessage, setSportMessage] = useState("");
   const [dateValue, setDateValue] = useState(today());
   const [compareText, setCompareText] = useState("KODEXX\nGEMATRIA\nNUMBERS");
-  const [saved, setSaved] = useState(readSaved);
+  const [saved, setSaved] = useState(readSaved);\n  const [savedSearches, setSavedSearches] = useState(readSavedSearches);
   const [copied, setCopied] = useState(false);
   const [selectedCipher, setSelectedCipher] = useState("english-ordinal");
 
@@ -107,6 +107,22 @@ export default function App() {
     if (!text.trim()) return;
     const record={id:`${Date.now()}-${text}`,text,values,createdAt:new Date().toISOString()};
     setSaved((current)=>[record,...current.filter((item)=>item.text!==text)].slice(0,100));
+  };
+
+  const saveReference = (item) => {
+    const values = Object.entries(itemValues(item)).flatMap(([key,value]) =>
+      value && typeof value === "object"
+        ? Object.entries(value).map(([cipher,total])=>({cipher:`${key} · ${cipher}`,value:total}))
+        : [{cipher:key,value}]
+    );
+    saveWord(itemTitle(item),values);
+  };
+
+  const saveCurrentSearch = () => {
+    const query = indexQuery.trim();
+    if (!query) return;
+    const record = {id:`${Date.now()}-${query}`,query,mode:indexMode,category:indexCategory,cipher:selectedCipher,savedAt:new Date().toISOString()};
+    setSavedSearches((current)=>[record,...current.filter((item)=>item.query!==query||item.mode!==indexMode)].slice(0,50));
   };
 
   const copyText = async (text) => {
@@ -212,7 +228,7 @@ export default function App() {
     const entries=Object.entries(vals).slice(0,5);
     return <article className="index-result" key={item.id || item.term_id || item.key || `${itemTitle(item)}-${index}`}>
       <div className="index-result-main"><div className="result-type">{item.category || item.sport || item.type || "REFERENCE TERM"}</div><h3>{itemTitle(item)}</h3><p>{item.description || item.subtitle || item.team || item.position || item.location || "Reference record"}</p></div>
-      <div className="index-result-values">{entries.length ? entries.map(([key,value])=><span key={key}><small>{key.replaceAll("_"," ")}</small><b><ResultValue value={value}/></b></span>) : <span><small>Source</small><b>Gematria Numbers</b></span>}</div>
+      <div className="index-result-values">{entries.length ? entries.map(([key,value])=><span key={key}><small>{key.replaceAll("_"," ")}</small><b><ResultValue value={value}/></b></span>) : <span><small>Source</small><b>Gematria Numbers</b></span>}<button className="save-ref" onClick={()=>saveReference(item)}><Bookmark size={12}/> Save</button></div>
     </article>;
   });
 
@@ -312,7 +328,8 @@ export default function App() {
 
       {active==="saved" && <div className="content">
         <SectionTitle eyebrow="PERSONAL RESEARCH" title="Saved research" description="Calculations saved on this device. Account sync and private cloud collections will be added with secure sign-in." action={<button className="secondary-button compact-button" onClick={()=>setSaved([])} disabled={!saved.length}><X size={14}/> Clear all</button>}/>
-        {saved.length===0?<div className="empty-panel">No saved calculations yet. Open the calculator and choose “Save calculation”.</div>:<div className="saved-list">{saved.map(record=><article className="saved-card" key={record.id}><div><h3>{record.text}</h3><small>{new Date(record.createdAt).toLocaleString()}</small></div><div className="saved-values">{record.values.slice(0,6).map(item=><span key={item.cipher}>{item.cipher}: <b>{fmt(item.value)}</b></span>)}</div><button className="icon-button" onClick={()=>{setWord(record.text);go("calculator");}}><ArrowRight size={15}/></button></article>)}</div>}
+        {saved.length===0?<div className="empty-panel">No saved calculations yet. Open the calculator and choose “Save calculation”.</div>:<div className="saved-list">{saved.map(record=><article className="saved-card" key={record.id}><div><h3>{record.text}</h3><small>{new Date(record.createdAt).toLocaleString()}</small></div><div className="saved-values">{record.values.slice(0,6).map(item=><span key={item.cipher}>{item.cipher}: <b>{fmt(item.value)}</b></span>)}</div><button className="icon-button" onClick={()=>{setWord(record.text);go("calculator");}}><ArrowRight size={15}/></button></article>)}</div>
+        {savedSearches.length>0&&<section className="saved-searches"><h3>Saved searches</h3>{savedSearches.map(record=><article className="saved-search-card" key={record.id}><div><b>{record.query}</b><small>{record.mode==="number"?"Number lookup":"Text search"} · {record.category} · {new Date(record.savedAt).toLocaleDateString()}</small></div><button className="icon-button" onClick={()=>{setIndexQuery(record.query);setIndexMode(record.mode);setIndexCategory(record.category);go("index");}}><ArrowRight size={15}/></button><button className="icon-button" onClick={()=>setSavedSearches(current=>current.filter(item=>item.id!==record.id))}><X size={14}/></button></article>)}</section>}}
       </div>}
 
       <footer className="app-footer"><span>KODEXX · NUMERICAL RESEARCH</span><span>42 CIPHERS <i/> 30 CATEGORIES <i/> 30 TOPICS</span></footer>
