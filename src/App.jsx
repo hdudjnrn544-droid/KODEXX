@@ -59,7 +59,7 @@ export default function App() {
   const [selectedSport, setSelectedSport] = useState("MLB");
   const [sportQuery, setSportQuery] = useState("");
   const [sportDate, setSportDate] = useState(today());
-  const [sportData, setSportData] = useState({players:[],teams:[],games:[],research:[]});
+  const [sportData, setSportData] = useState({players:[],teams:[],games:[],research:[],predictions:[],patterns:[]});
   const [sportStatus, setSportStatus] = useState("idle");
   const [sportMessage, setSportMessage] = useState("");
   const [dateValue, setDateValue] = useState(today());
@@ -130,10 +130,10 @@ export default function App() {
   const runSportsSearch = async () => {
     setSportStatus("loading"); setSportMessage("");
     try {
-      const tasks=[researchApi.games(selectedSport,sportDate),researchApi.research(selectedSport,sportDate)];
+      const tasks=[researchApi.games(selectedSport,sportDate),researchApi.research(selectedSport,sportDate),researchApi.patterns(selectedSport)];\n      if (selectedSport==="MLB") tasks.push(researchApi.predictions(sportDate));
       if (sportQuery.trim()) tasks.push(researchApi.players(selectedSport,sportQuery),researchApi.teams(selectedSport,sportQuery));
       const results=await Promise.allSettled(tasks);
-      const next={games:getItems(results[0].status==="fulfilled"?results[0].value:[]),research:getItems(results[1].status==="fulfilled"?results[1].value:[]),players:[],teams:[]};
+      const next={games:getItems(results[0].status==="fulfilled"?results[0].value:[]),research:getItems(results[1].status==="fulfilled"?results[1].value:[]),patterns:getItems(results[2].status==="fulfilled"?results[2].value:[]),predictions:selectedSport==="MLB"?getItems(results[3]?.status==="fulfilled"?results[3].value:[]):[],players:[],teams:[]};
       if (sportQuery.trim()) {
         next.players=getItems(results[2].status==="fulfilled"?results[2].value:[]);
         next.teams=getItems(results[3].status==="fulfilled"?results[3].value:[]);
@@ -141,7 +141,7 @@ export default function App() {
       const errors=results.filter((r)=>r.status==="rejected");
       setSportData(next); setSportStatus("done");
       if (errors.length) setSportMessage(errors[0].reason?.message || "Some sports data could not be loaded.");
-      if (!next.games.length&&!next.players.length&&!next.teams.length&&!next.research.length) setSportMessage("No records returned for this league and date. Change the date or search term.");
+      if (!next.games.length&&!next.players.length&&!next.teams.length&&!next.research.length&&!next.patterns.length&&!next.predictions.length) setSportMessage("No records returned for this league and date. Change the date or search term.");
     } catch(error) { setSportStatus("error"); setSportMessage(error.message); }
   };
 
@@ -224,7 +224,7 @@ export default function App() {
           {sportData.players.length>0&&<section><h3>Players</h3>{renderExternalItems(sportData.players)}</section>}
           {sportData.teams.length>0&&<section><h3>Teams</h3>{renderExternalItems(sportData.teams)}</section>}
           {sportData.games.length>0&&<section><h3>Game slate · {sportDate}</h3>{renderExternalItems(sportData.games)}</section>}
-          {sportData.research.length>0&&<section><h3>Research notes</h3>{renderExternalItems(sportData.research)}</section>}
+          {sportData.research.length>0&&<section><h3>Research notes</h3>{renderExternalItems(sportData.research)}</section>}\n          {sportData.patterns.length>0&&<section><h3>Historical patterns</h3>{renderExternalItems(sportData.patterns)}</section>}\n          {sportData.predictions.length>0&&<section><h3>MLB model picks · informational</h3>{renderExternalItems(sportData.predictions)}</section>}
         </div>}
         {sportStatus==="idle"&&<div className="empty-panel">Choose a league and date, then run research. Player and team searches are optional.</div>}
         <p className="source-note">{EXTERNAL_DATA_NOTICE} Sports coverage currently advertised by the reference service includes MLB, NBA, NFL, NHL, WNBA, NCAAM, NCAAF, Soccer, NASCAR, Golf and UFC.</p>
@@ -240,7 +240,7 @@ export default function App() {
         <SectionTitle eyebrow="MULTI-PHRASE PATTERN ANALYSIS" title="Comparison analyzer" description="Enter up to ten phrases, one per line. KODEXX calculates each phrase across all 42 systems and identifies exact shared totals."/>
         <div className="panel analyzer-panel"><label>PHRASES TO COMPARE</label><textarea value={compareText} onChange={(e)=>setCompareText(e.target.value)} rows={6} placeholder={"Enter one phrase per line…"} /><div className="analyzer-footer"><span>{compareLines.length} / 10 phrases</span><button className="secondary-button compact-button" onClick={()=>copyText(compareRows.map(row=>row.text+"\n"+row.values.map(x=>x.cipher.name+": "+x.result.total).join(" | ")).join("\n\n"))}><Copy size={14}/>{copied?"Copied":"Copy analysis"}</button></div></div>
         <div className="panel shared-panel"><div className="eyebrow">EXACT MATCH CHECK</div><h3>{sharedMatches.length? `${sharedMatches.length} ciphers share a total across every phrase`:"No all-phrase shared totals found"}</h3><p>Only exact numeric equality in the same named cipher is shown here. This is a comparison result, not evidence of causation.</p>{sharedMatches.length>0&&<div className="match-chips">{sharedMatches.map(item=><span key={item.cipher.id}>{item.cipher.name}: {fmt(item.values[0])}</span>)}</div>}</div>
-        <div className="comparison-table"><div className="comparison-head"><span>CIPHER</span>{compareRows.map(row=><span key={row.text}>{row.text}</span>)}</div>{CIPHERS.map(cipher=><div className="comparison-row" key={cipher.id}><b>{cipher.name}</b>{compareRows.map(row=><span key={row.text}>{fmt(row.values.find(x=>x.cipher.id===cipher.id)?.result.total)}</span>)}</div>)}</div>
+        <div className="comparison-table" style={{"--phrase-count": compareRows.length}}><div className="comparison-head"><span>CIPHER</span>{compareRows.map(row=><span key={row.text}>{row.text}</span>)}</div>{CIPHERS.map(cipher=><div className="comparison-row" key={cipher.id}><b>{cipher.name}</b>{compareRows.map(row=><span key={row.text}>{fmt(row.values.find(x=>x.cipher.id===cipher.id)?.result.total)}</span>)}</div>)}</div>
       </div>}
 
       {active==="ciphers" && <div className="content">
@@ -251,7 +251,7 @@ export default function App() {
 
       {active==="saved" && <div className="content">
         <SectionTitle eyebrow="PERSONAL RESEARCH" title="Saved research" description="Calculations saved on this device. Account sync and private cloud collections will be added with secure sign-in." action={<button className="secondary-button compact-button" onClick={()=>setSaved([])} disabled={!saved.length}><X size={14}/> Clear all</button>}/>
-        {saved.length===0?<div className="empty-panel">No saved calculations yet. Open the calculator and choose “Save calculation”.</div>:<div className="saved-list">{saved.map(record=><article className="saved-card" key={record.id}><div><h3>{record.text}</h3><small>{new Date(record.createdAt).toLocaleString()}</small></div><div className="saved-values">{record.values.slice(0,6).map(item=><span key={item.cipher}>{item.cipher}: <b>{fmt(item.value)}</b></span>)}</div><button className="icon-button" onClick={()=>setWord(record.text)}><ArrowRight size={15}/></button></article>)}</div>}
+        {saved.length===0?<div className="empty-panel">No saved calculations yet. Open the calculator and choose “Save calculation”.</div>:<div className="saved-list">{saved.map(record=><article className="saved-card" key={record.id}><div><h3>{record.text}</h3><small>{new Date(record.createdAt).toLocaleString()}</small></div><div className="saved-values">{record.values.slice(0,6).map(item=><span key={item.cipher}>{item.cipher}: <b>{fmt(item.value)}</b></span>)}</div><button className="icon-button" onClick={()=>{setWord(record.text);go("calculator");}}><ArrowRight size={15}/></button></article>)}</div>}
       </div>}
 
       <footer className="app-footer"><span>KODEXX · NUMERICAL RESEARCH</span><span>42 CIPHERS <i/> 30 CATEGORIES <i/> 30 TOPICS</span></footer>
