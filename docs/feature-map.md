@@ -31,7 +31,7 @@ This is an original implementation plan based on the feature set visible on the 
 | Eleven sport/league sections | Navigation and API integration added |
 | Date calculator | KODEXX Date Lab implemented |
 | Saved calculations | Local-device storage implemented |
-| Saved searches and saved words | Planned |
+| Saved searches and saved words | Local-device storage implemented |
 | Advanced filter groups and saved filters | Planned |
 | Player offense/defense/pitching decodes | Planned; needs provider endpoint mapping and report UI |
 | Sport cheat sheets | Planned |
