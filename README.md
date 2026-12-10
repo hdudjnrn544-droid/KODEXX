@@ -10,7 +10,7 @@ KODEXX is a React + Vite research application for gematria, cipher comparison, r
 - Multi-cipher word and phrase calculator.
 - Reverse number lookup and text search through a public external reference API.
 - Sports Lab covering MLB, NBA, NFL, NHL, WNBA, NCAAM, NCAAF, Soccer, NASCAR, Golf and UFC.
-- Date Lab, multi-phrase Analyzer, Cipher Library, and local saved calculations.
+- Date Lab, multi-phrase Analyzer, Cipher Library, local saved calculations, saved reference terms and saved searches.
 - GitHub Actions workflow configured to run smoke tests and a production build.
 
 ## Reference data
