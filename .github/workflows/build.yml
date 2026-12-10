@@ -1,4 +1,4 @@
-name: Build KODEXX
+name: Build and test KODEXX
 
 on:
   push:
@@ -19,5 +19,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Verify cipher engine
+        run: npm test
       - name: Build application
         run: npm run build
