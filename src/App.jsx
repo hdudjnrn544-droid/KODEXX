@@ -130,19 +130,35 @@ export default function App() {
   const runSportsSearch = async () => {
     setSportStatus("loading"); setSportMessage("");
     try {
-      const tasks=[researchApi.games(selectedSport,sportDate),researchApi.research(selectedSport,sportDate),researchApi.patterns(selectedSport)];\n      if (selectedSport==="MLB") tasks.push(researchApi.predictions(sportDate));
-      if (sportQuery.trim()) tasks.push(researchApi.players(selectedSport,sportQuery),researchApi.teams(selectedSport,sportQuery));
-      const results=await Promise.allSettled(tasks);
-      const next={games:getItems(results[0].status==="fulfilled"?results[0].value:[]),research:getItems(results[1].status==="fulfilled"?results[1].value:[]),patterns:getItems(results[2].status==="fulfilled"?results[2].value:[]),predictions:selectedSport==="MLB"?getItems(results[3]?.status==="fulfilled"?results[3].value:[]):[],players:[],teams:[]};
+      const requests = {
+        games: researchApi.games(selectedSport,sportDate),
+        research: researchApi.research(selectedSport,sportDate),
+        patterns: researchApi.patterns(selectedSport)
+      };
+      if (selectedSport === "MLB") requests.predictions = researchApi.predictions(sportDate);
       if (sportQuery.trim()) {
-        next.players=getItems(results[2].status==="fulfilled"?results[2].value:[]);
-        next.teams=getItems(results[3].status==="fulfilled"?results[3].value:[]);
+        requests.players = researchApi.players(selectedSport,sportQuery);
+        requests.teams = researchApi.teams(selectedSport,sportQuery);
       }
-      const errors=results.filter((r)=>r.status==="rejected");
-      setSportData(next); setSportStatus("done");
-      if (errors.length) setSportMessage(errors[0].reason?.message || "Some sports data could not be loaded.");
-      if (!next.games.length&&!next.players.length&&!next.teams.length&&!next.research.length&&!next.patterns.length&&!next.predictions.length) setSportMessage("No records returned for this league and date. Change the date or search term.");
-    } catch(error) { setSportStatus("error"); setSportMessage(error.message); }
+      const entries = Object.entries(requests);
+      const results = await Promise.allSettled(entries.map(([,promise])=>promise));
+      const next = {players:[],teams:[],games:[],research:[],patterns:[],predictions:[]};
+      const errors = [];
+      results.forEach((result,index) => {
+        const key = entries[index][0];
+        if (result.status === "fulfilled") next[key] = getItems(result.value);
+        else errors.push(result.reason);
+      });
+      setSportData(next);
+      setSportStatus("done");
+      if (errors.length) setSportMessage(errors[0]?.message || "Some sports data could not be loaded.");
+      if (!next.games.length&&!next.players.length&&!next.teams.length&&!next.research.length&&!next.patterns.length&&!next.predictions.length) {
+        setSportMessage("No records returned for this league and date. Change the date or search term.");
+      }
+    } catch(error) {
+      setSportStatus("error");
+      setSportMessage(error.message);
+    }
   };
 
   const go = (page) => { setActive(page); setMobileMenu(false); };
@@ -220,7 +236,7 @@ export default function App() {
         <SectionTitle eyebrow="SPORTS RESEARCH WORKSPACE" title="Sports Lab" description="Search athletes and teams, inspect dated game slates, and review available research notes."/>
         <div className="sports-controls panel"><div className="sport-picker">{SPORTS.map(s=><button key={s.id} className={selectedSport===s.id?"active":""} onClick={()=>setSelectedSport(s.id)}>{s.id}</button>)}</div><div className="sports-search-row"><input value={sportQuery} onChange={(e)=>setSportQuery(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&runSportsSearch()} placeholder="Search player or team name…"/><label><CalendarDays size={14}/><input type="date" value={sportDate} onChange={(e)=>setSportDate(e.target.value)}/></label><button className="primary-button" onClick={runSportsSearch} disabled={sportStatus==="loading"}>{sportStatus==="loading"?"Loading":"Run research"}</button></div><div className="sports-feature-list">{SPORTS.find(s=>s.id===selectedSport)?.features.map(feature=><span key={feature}>{feature}</span>)}</div></div>
         {sportMessage&&<div className="empty-panel">{sportMessage}</div>}
-        {(sportData.players.length>0||sportData.teams.length>0||sportData.games.length>0||sportData.research.length>0)&&<div className="sports-results">
+        {(sportData.players.length>0||sportData.teams.length>0||sportData.games.length>0||sportData.research.length>0||sportData.patterns.length>0||sportData.predictions.length>0)&&<div className="sports-results">
           {sportData.players.length>0&&<section><h3>Players</h3>{renderExternalItems(sportData.players)}</section>}
           {sportData.teams.length>0&&<section><h3>Teams</h3>{renderExternalItems(sportData.teams)}</section>}
           {sportData.games.length>0&&<section><h3>Game slate · {sportDate}</h3>{renderExternalItems(sportData.games)}</section>}
