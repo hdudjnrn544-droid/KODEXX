@@ -146,6 +146,27 @@ export default function App() {
         : error.message);
     }
   };
+  const runPhraseMatches = async () => {
+    const query = word.trim();
+    if (!query) return;
+    go("index");
+    setIndexQuery(query);
+    setIndexMode("words");
+    setIndexStatus("loading");
+    setIndexMessage("");
+    setIndexResults([]);
+    setIndexProperties(null);
+    try {
+      const payload = await researchApi.phrase(query);
+      const items = getItems(payload);
+      setIndexResults(items);
+      setIndexStatus("done");
+      if (!items.length) setIndexMessage("No indexed terms matched this phrase's cipher values.");
+    } catch (error) {
+      setIndexStatus("error");
+      setIndexMessage(error.message);
+    }
+  };
 
   const runSportsSearch = async () => {
     setSportStatus("loading"); setSportMessage("");
@@ -234,7 +255,7 @@ export default function App() {
       </div>}
 
       {active==="calculator" && <div className="content">
-        <SectionTitle eyebrow="CORE ENGINE · 42 SYSTEMS" title="Cipher calculator" description="Enter any word, name, place, date, or phrase. Each selected method produces its own reproducible total." action={<button className="secondary-button compact-button" onClick={()=>saveWord(word,calculation.map(x=>({cipher:x.cipher.name,value:x.result.total})))}><Bookmark size={14}/> Save calculation</button>}/>
+        <SectionTitle eyebrow="CORE ENGINE · 42 SYSTEMS" title="Cipher calculator" description="Enter any word, name, place, date, or phrase. Each selected method produces its own reproducible total." action={<div className="action-pair"><button className="secondary-button compact-button" onClick={runPhraseMatches}><Search size={14}/> Find matching terms</button><button className="secondary-button compact-button" onClick={()=>saveWord(word,calculation.map(x=>({cipher:x.cipher.name,value:x.result.total})))}><Bookmark size={14}/> Save calculation</button></div>}/>
         <div className="calculator-input panel"><label>WORD, NAME OR PHRASE</label><div className="big-input-row"><input value={word} onChange={(e)=>setWord(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&saveWord(word,calculation.map(x=>({cipher:x.cipher.name,value:x.result.total})))} placeholder="Type anything to calculate…"/>{word&&<button className="icon-button" onClick={()=>setWord("")}><X size={17}/></button>}<button className="primary-button" onClick={()=>copyText(calculation.map(x=>`${x.cipher.name}: ${x.result.total}`).join("\n"))}><Copy size={15}/>{copied?"Copied":"Copy all"}</button></div><div className="input-meta"><span>Letters and digits are counted; spaces and punctuation are ignored.</span><span>{word.replace(/[^a-z0-9]/gi,"").length} CHARACTERS</span></div></div>
         <div className="filter-row"><div><span className="eyebrow">RESULTS</span><h3>All cipher values <small>{calculation.length} systems</small></h3></div><input className="small-search" value={cipherSearch} onChange={(e)=>setCipherSearch(e.target.value)} placeholder="Filter ciphers…"/></div>
         <div className="group-tabs">{["All","Standard","Hebrew","Chaldean","Occult","Ancient","Forbidden","Numerical","Coded","Symbolic"].map(group=><button key={group} className={cipherFilter===group?"selected":""} onClick={()=>setCipherFilter(group)}>{group}</button>)}</div>
