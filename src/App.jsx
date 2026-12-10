@@ -120,6 +120,7 @@ export default function App() {
     setIndexStatus("loading");
     setIndexMessage("");
     setIndexResults([]);
+    setIndexProperties(null);
     try {
       const numeric = indexMode === "number" || (query.length > 0 && [...query].every((ch) => ch >= "0" && ch <= "9"));
       const apiCipher = externalCipher[selectedCipher];
@@ -129,6 +130,7 @@ export default function App() {
         : await researchApi.search(query, providerCategory);
       const items = getItems(payload);
       setIndexResults(items);
+      setIndexProperties(payload?.properties || null);
       setIndexStatus("done");
       if (!items.length) {
         setIndexMessage("No matching reference records were returned. Try a broader spelling or another cipher.");
