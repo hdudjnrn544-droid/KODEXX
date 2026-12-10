@@ -50,6 +50,54 @@ function StatCard({label,value,detail,icon:Icon}) {
 function SectionTitle({eyebrow,title,description,action}) {
   return <div className="section-title"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2>{description && <p>{description}</p>}</div>{action}</div>;
 }
+function analyzeNumber(value) {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 0 || n > 1000000000) return null;
+  const isSquare = (x) => Number.isInteger(Math.sqrt(x));
+  const isPrime = (x) => {
+    if (x < 2) return false;
+    for (let i=2;i<=Math.sqrt(x);i++) if (x%i===0) return false;
+    return true;
+  };
+  const triRank = (x) => {
+    const k=(Math.sqrt(8*x+1)-1)/2;
+    return Number.isInteger(k)?k:null;
+  };
+  const isFib = (x) => isSquare(5*x*x+4)||isSquare(5*x*x-4);
+  const factors=[];
+  for(let i=1;i<=Math.sqrt(n)&&factors.length<80;i++) {
+    if(n%i===0) {
+      factors.push(i);
+      if(i!==n/i) factors.push(n/i);
+    }
+  }
+  factors.sort((a,b)=>a-b);
+  let lower=n,upper=n;
+  while(lower>1&&!isPrime(lower)) lower--;
+  while(!isPrime(upper)&&upper<1000000000) upper++;
+  const triCandidates=[];
+  const rank=Math.floor((Math.sqrt(8*n+1)-1)/2);
+  triCandidates.push(rank*(rank+1)/2,(rank+1)*(rank+2)/2);
+  const nearestTriangular=triCandidates.sort((a,b)=>Math.abs(a-n)-Math.abs(b-n))[0];
+  const root=n===0?0:((n-1)%9)+1;
+  return {
+    is_prime:isPrime(n),
+    is_composite:n>1&&!isPrime(n),
+    is_triangular:triRank(n)!==null,
+    triangular_rank:triRank(n),
+    is_square:isSquare(n),
+    square_root:isSquare(n)?Math.sqrt(n):null,
+    is_fibonacci:isFib(n),
+    digital_root:root,
+    binary:n.toString(2),
+    factors:factors.join(" · "),
+    divisors:factors.length,
+    nearest_prime:Math.abs(n-lower)<=Math.abs(upper-n)?lower:upper,
+    nearest_triangular:nearestTriangular,
+    nearest_square:Math.round(Math.sqrt(n))**2
+  };
+}
+
 function ResultValue({value}) {
   if (typeof value === "object" && value !== null) return <span>{Object.entries(value).slice(0,4).map(([k,v]) => `${k}: ${v}`).join(" · ")}</span>;
   return <span>{String(value ?? "—")}</span>;
@@ -156,7 +204,7 @@ export default function App() {
         : await researchApi.search(query, providerCategory);
       const items = getItems(payload);
       setIndexResults(items);
-      setIndexProperties(payload?.properties || null);
+      setIndexProperties(payload?.properties || (numeric ? analyzeNumber(Number(query)) : null));
       setIndexStatus("done");
       if (!items.length) {
         setIndexMessage("No matching reference records were returned. Try a broader spelling or another cipher.");
