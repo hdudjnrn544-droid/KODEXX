@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowDownUp, ArrowRight, Bookmark, BookOpen, CalendarDays, ChartNoAxesCombined,
+  Activity, ArrowDownUp, ArrowRight, Bookmark, BookOpen, CalendarDays, BarChart3,
   Check, ChevronDown, Command, Copy, Database, Download, Filter, Globe2, Hash, History,
   Layers3, LibraryBig, ListFilter, Menu, Search, ShieldCheck, Sparkles, Swords, X
 } from "lucide-react";
@@ -40,7 +40,7 @@ const itemTitle = (item) => item?.display_name || item?.full_name || item?.name 
 const itemValues = (item) => item?.values || item?.gematria || item?.ciphers || item?.numbers || {};
 const navItems = [
   ["overview","Overview",Activity],["calculator","Calculator",Hash],["index","Master Index",LibraryBig],
-  ["sports","Sports Lab",Swords],["date","Date Lab",CalendarDays],["analyzer","Analyzer",ChartNoAxesCombined],
+  ["sports","Sports Lab",Swords],["date","Date Lab",CalendarDays],["analyzer","Analyzer",BarChart3],
   ["ciphers","Cipher Library",Layers3],["saved","Saved Research",Bookmark]
 ];
 
@@ -273,7 +273,7 @@ export default function App() {
         </div>
         <div className="dashboard-grid">
           <section className="panel quick-panel"><SectionTitle eyebrow="START HERE" title="Research tools" description="Choose a tool to begin exploring."/><div className="tool-grid">
-            {[[ "calculator","Cipher calculator","Calculate one word across all 42 systems.",Hash],["index","Master Index","Search names, teams, places and events.",Search],["sports","Sports Lab","Explore teams, players and game dates.",Swords],["date","Date Lab","Compare dates across cipher systems.",CalendarDays],["analyzer","Pattern analyzer","Compare several phrases side by side.",ChartNoAxesCombined],["ciphers","Cipher library","Review all 42 methods and letter tables.",Layers3]].map(([id,title,desc,Icon])=><button className="tool-tile" key={id} onClick={()=>go(id)}><span className="tool-icon"><Icon size={18}/></span><span><b>{title}</b><small>{desc}</small></span><ArrowRight size={15}/></button>)}
+            {[[ "calculator","Cipher calculator","Calculate one word across all 42 systems.",Hash],["index","Master Index","Search names, teams, places and events.",Search],["sports","Sports Lab","Explore teams, players and game dates.",Swords],["date","Date Lab","Compare dates across cipher systems.",CalendarDays],["analyzer","Pattern analyzer","Compare several phrases side by side.",BarChart3],["ciphers","Cipher library","Review all 42 methods and letter tables.",Layers3]].map(([id,title,desc,Icon])=><button className="tool-tile" key={id} onClick={()=>go(id)}><span className="tool-icon"><Icon size={18}/></span><span><b>{title}</b><small>{desc}</small></span><ArrowRight size={15}/></button>)}
           </div></section>
           <section className="panel provider-panel"><SectionTitle eyebrow="REFERENCE DATA" title="A larger research pool" description="Optional live lookup through an external read-only API."/><div className="provider-stat"><strong>{providerTerms}</strong><span>dictionary terms</span></div><div className="provider-mini"><span>{fmt(providerCounts.players)} players</span><span>{fmt(providerCounts.teams)} teams</span><span>{fmt(providerCounts.games)} games</span></div><div className="provider-categories">{topCategories.map(([name,count])=><span key={name}>{name} <b>{fmt(count)}</b></span>)}</div><p className="source-note">{statsError ? "Live data count unavailable at the moment." : stats?.generated_at ? `Coverage snapshot: ${new Date(stats.generated_at).toLocaleDateString()}.` : "Checking current data coverage…"}</p><button className="text-link" onClick={()=>go("index")}>Search reference records <ArrowRight size={14}/></button></section>
         </div>
