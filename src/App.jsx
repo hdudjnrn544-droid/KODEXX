@@ -240,7 +240,9 @@ export default function App() {
           {sportData.players.length>0&&<section><h3>Players</h3>{renderExternalItems(sportData.players)}</section>}
           {sportData.teams.length>0&&<section><h3>Teams</h3>{renderExternalItems(sportData.teams)}</section>}
           {sportData.games.length>0&&<section><h3>Game slate · {sportDate}</h3>{renderExternalItems(sportData.games)}</section>}
-          {sportData.research.length>0&&<section><h3>Research notes</h3>{renderExternalItems(sportData.research)}</section>}\n          {sportData.patterns.length>0&&<section><h3>Historical patterns</h3>{renderExternalItems(sportData.patterns)}</section>}\n          {sportData.predictions.length>0&&<section><h3>MLB model picks · informational</h3>{renderExternalItems(sportData.predictions)}</section>}
+          {sportData.research.length>0&&<section><h3>Research notes</h3>{renderExternalItems(sportData.research)}</section>}
+          {sportData.patterns.length>0&&<section><h3>Historical patterns</h3>{renderExternalItems(sportData.patterns)}</section>}
+          {sportData.predictions.length>0&&<section><h3>MLB model picks · informational</h3>{renderExternalItems(sportData.predictions)}</section>}
         </div>}
         {sportStatus==="idle"&&<div className="empty-panel">Choose a league and date, then run research. Player and team searches are optional.</div>}
         <p className="source-note">{EXTERNAL_DATA_NOTICE} Sports coverage currently advertised by the reference service includes MLB, NBA, NFL, NHL, WNBA, NCAAM, NCAAF, Soccer, NASCAR, Golf and UFC.</p>
