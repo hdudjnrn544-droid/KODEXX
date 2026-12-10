@@ -25,9 +25,14 @@ const readSaved = () => {
 };
 const getItems = (payload) => {
   if (Array.isArray(payload)) return payload;
-  return payload?.results || payload?.terms || payload?.items || payload?.matches || payload?.players || payload?.teams || [];
+  const candidates = [
+    payload?.results,payload?.terms,payload?.items,payload?.matches,payload?.players,
+    payload?.teams,payload?.games,payload?.notes,payload?.patterns,payload?.predictions,
+    payload?.picks,payload?.research
+  ];
+  return candidates.find(Array.isArray) || [];
 };
-const itemTitle = (item) => item?.name || item?.term || item?.text || item?.full_name || item?.player_name || item?.team_name || item?.title || "Unnamed record";
+const itemTitle = (item) => item?.display_name || item?.full_name || item?.name || item?.term || item?.text || item?.player_name || item?.team_name || item?.game_title || item?.matchup || item?.title || "Unnamed record";
 const itemValues = (item) => item?.values || item?.gematria || item?.ciphers || item?.numbers || {};
 const navItems = [
   ["overview","Overview",Activity],["calculator","Calculator",Hash],["index","Master Index",LibraryBig],
