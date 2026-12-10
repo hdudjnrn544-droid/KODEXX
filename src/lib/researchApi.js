@@ -1,6 +1,12 @@
 const API_BASE = "https://gematrianumbers.com/api/v1";
 
-async function request(path) {
+async function request(path, ttlMs = 300000) {
+  const cacheKey = `kodexx:reference:${path}`;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+  } catch {}
+
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { Accept: "application/json" }
   });
@@ -9,12 +15,15 @@ async function request(path) {
     const message = payload?.error?.message || `Reference service returned ${response.status}`;
     throw new Error(message);
   }
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify({expiresAt:Date.now()+ttlMs,data:payload}));
+  } catch {}
   return payload;
 }
 
 export const researchApi = {
-  stats: () => request("/stats"),
-  ciphers: () => request("/ciphers"),
+  stats: () => request("/stats", 3600000),
+  ciphers: () => request("/ciphers", 86400000),
   search: (query, category) => {
     const params = new URLSearchParams({ q: query, limit: "40" });
     if (category) params.set("category", category);
