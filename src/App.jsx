@@ -60,7 +60,8 @@ export default function App() {
   const [indexQuery, setIndexQuery] = useState("");
   const [indexMode, setIndexMode] = useState("words");
   const [indexCategory, setIndexCategory] = useState("All categories");
-  const [indexResults, setIndexResults] = useState([]);\n  const [indexProperties, setIndexProperties] = useState(null);
+  const [indexResults, setIndexResults] = useState([]);
+  const [indexProperties, setIndexProperties] = useState(null);
   const [indexStatus, setIndexStatus] = useState("idle");
   const [indexMessage, setIndexMessage] = useState("");
   const [stats, setStats] = useState(null);
@@ -181,7 +182,8 @@ export default function App() {
   const go = (page) => { setActive(page); setMobileMenu(false); };
   const currentTitle = navItems.find(([id])=>id===active)?.[1] || "Overview";
   const providerCounts = stats?.counts || {};
-  const providerTerms = providerCounts.dictionary_terms ? fmt(providerCounts.dictionary_terms) : "—";\n  const topCategories = Object.entries(stats?.terms_by_category || {}).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const providerTerms = providerCounts.dictionary_terms ? fmt(providerCounts.dictionary_terms) : "—";
+  const topCategories = Object.entries(stats?.terms_by_category || {}).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const renderExternalItems = (items) => items.map((item,index) => {
     const vals=itemValues(item);
     const entries=Object.entries(vals).slice(0,5);
