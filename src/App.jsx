@@ -105,25 +105,33 @@ export default function App() {
   };
 
   const runIndexSearch = async () => {
-    const query=indexQuery.trim();
+    const query = indexQuery.trim();
     if (!query) return;
-    setIndexStatus("loading"); setIndexMessage(""); setIndexResults([]);
+    setIndexStatus("loading");
+    setIndexMessage("");
+    setIndexResults([]);
     try {
-      const numeric=indexMode==="number" || /^\d+$/.test(query);
-      let payload;
-      if (numeric) {
-        const apiCipher=externalCipher[selectedCipher];
-        payload=await researchApi.number(query,apiCipher,externalCategory[indexCategory]);
-      } else {
-        payload=await researchApi.search(query,externalCategory[indexCategory]);
-      }
-      const items=getItems(payload);
+      const numeric = indexMode === "number" || /^\\d+$/.test(query);
+      const apiCipher = externalCipher[selectedCipher];
+      const providerCategory = externalCategory[indexCategory];
+      const payload = numeric
+        ? await researchApi.number(query, apiCipher, providerCategory)
+        : await researchApi.search(query, providerCategory);
+      const items = getItems(payload);
       setIndexResults(items);
       setIndexStatus("done");
-      if (!items.length) setIndexMessage("No matching reference records were returned. Try a broader spelling or another cipher.");
-    } catch(error) {
+      if (!items.length) {
+        setIndexMessage("No matching reference records were returned. Try a broader spelling or another cipher.");
+      } else if (indexCategory !== "All categories" && !providerCategory) {
+        setIndexMessage(`${indexCategory} is part of KODEXX's taxonomy, but the external reference service does not offer a matching category filter. These results are not category-filtered.`);
+      } else if (numeric && !apiCipher) {
+        setIndexMessage("This cipher is calculated locally by KODEXX but is not supported by the external reverse-lookup service. Returned records are not filtered to this cipher.");
+      }
+    } catch (error) {
       setIndexStatus("error");
-      setIndexMessage(error.message.includes("Failed to fetch") ? "The live reference service could not be reached from this browser. Try again later." : error.message);
+      setIndexMessage(error.message.includes("Failed to fetch")
+        ? "The live reference service could not be reached from this browser. Try again later."
+        : error.message);
     }
   };
 
