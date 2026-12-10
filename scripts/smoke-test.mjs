@@ -5,7 +5,7 @@ const byId = (id) => CIPHERS.find((cipher) => cipher.id === id);
 const value = (text, id) => calculate(text, byId(id)).total;
 
 assert.equal(CIPHERS.length, 42, "KODEXX must expose exactly 42 cipher systems");
-assert.equal(value("ABC", "english-ordinal"), 6);
+assert.equal(value("ABC", "english-ordinal"), 6);\nassert.equal(value("gematria", "english-ordinal"), 74);\nassert.equal(value("gematria", "english-reduction"), 38);\nassert.equal(value("gematria", "english-sumerian"), 444);\nassert.equal(value("gematria", "jewish-gematria"), 353);\nassert.equal(value("gematria", "chaldean"), 21);\nassert.equal(value("gematria", "satanic"), 362);
 assert.equal(value("ABC", "english-reduction"), 6);
 assert.equal(value("ABC", "reverse-ordinal"), 75);
 assert.equal(value("ABC", "reverse-reduction"), 21);
