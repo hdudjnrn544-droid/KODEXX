@@ -23,6 +23,10 @@ const readSaved = () => {
   try { return JSON.parse(localStorage.getItem("kodexx-saved") || "[]"); }
   catch { return []; }
 };
+const readSavedSearches = () => {
+  try { return JSON.parse(localStorage.getItem("kodexx-searches") || "[]"); }
+  catch { return []; }
+};
 const getItems = (payload) => {
   if (Array.isArray(payload)) return payload;
   const candidates = [
@@ -85,6 +89,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("kodexx-saved", JSON.stringify(saved));
   }, [saved]);
+  
+  useEffect(() => {
+    localStorage.setItem("kodexx-searches", JSON.stringify(savedSearches));
+  }, [savedSearches]);
 
   const visibleCiphers = useMemo(() => CIPHERS.filter((cipher) =>
     (cipherFilter === "All" || cipher.group === cipherFilter) &&
@@ -280,7 +288,7 @@ export default function App() {
 
       {active==="index" && <div className="content">
         <SectionTitle eyebrow="SEARCHABLE REFERENCE LIBRARY" title="The Master Index" description="Look up words, names, people, teams, locations, dates, events, organizations and more."/>
-        <div className="search-panel panel"><div className="mode-switch"><button className={indexMode==="words"?"active":""} onClick={()=>setIndexMode("words")}><Search size={14}/> Text search</button><button className={indexMode==="number"?"active":""} onClick={()=>setIndexMode("number")}><Hash size={14}/> Reverse number lookup</button></div><div className="big-input-row"><input value={indexQuery} onChange={(e)=>setIndexQuery(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&runIndexSearch()} placeholder={indexMode==="number"?"Enter a number, e.g. 74":"Search a word, person, team, place or event…"}/><button className="primary-button" onClick={runIndexSearch} disabled={indexStatus==="loading"}><Search size={15}/>{indexStatus==="loading"?"Searching":"Search index"}</button></div><div className="search-controls"><label>Reference cipher for number lookup<select value={selectedCipher} onChange={(e)=>setSelectedCipher(e.target.value)}>{CIPHERS.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Browse KODEXX category<select value={indexCategory} onChange={(e)=>setIndexCategory(e.target.value)}><option>All categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label></div></div>
+        <div className="search-panel panel"><div className="mode-switch"><button className={indexMode==="words"?"active":""} onClick={()=>setIndexMode("words")}><Search size={14}/> Text search</button><button className={indexMode==="number"?"active":""} onClick={()=>setIndexMode("number")}><Hash size={14}/> Reverse number lookup</button></div><div className="big-input-row"><input value={indexQuery} onChange={(e)=>setIndexQuery(e.target.value)} onKeyDown={(e)=>e.key==="Enter"&&runIndexSearch()} placeholder={indexMode==="number"?"Enter a number, e.g. 74":"Search a word, person, team, place or event…"}/><button className="primary-button" onClick={runIndexSearch} disabled={indexStatus==="loading"}><Search size={15}/>{indexStatus==="loading"?"Searching":"Search index"}</button></div><div className="search-controls"><label>Reference cipher for number lookup<select value={selectedCipher} onChange={(e)=>setSelectedCipher(e.target.value)}>{CIPHERS.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Browse KODEXX category<select value={indexCategory} onChange={(e)=>setIndexCategory(e.target.value)}><option>All categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><button className="text-button" onClick={saveCurrentSearch}><Bookmark size={13}/> Save this search</button></div></div>
         <div className="category-block"><div className="filter-label"><Filter size={14}/> BROWSE BY CATEGORY</div><div className="category-chips">{CATEGORIES.map(category=><button key={category} className={indexCategory===category?"chosen":""} onClick={()=>setIndexCategory(indexCategory===category?"All categories":category)}>{category}</button>)}</div><div className="filter-label topic-label"><Globe2 size={14}/> EXPLORE TOPICS</div><div className="category-chips topics">{TOPICS.map(topic=><button key={topic} onClick={()=>{setIndexCategory(topic);setIndexQuery(topic);setIndexMode("words");}}>{topic}</button>)}</div></div>
         <div className="results-heading"><h3>Search results</h3><span>{indexStatus==="done"?`${indexResults.length} returned`:"Live reference search"}</span></div>
         {indexStatus==="loading"&&<div className="empty-panel">Searching the live reference library…</div>}
